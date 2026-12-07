@@ -8,9 +8,11 @@ As a ChatGPT user, I repeatedly ask for the steps needed to achieve a goal, then
 
 I also need to know which steps can happen at the same time and which must happen in sequence. A numbered list alone does not tell me the dependencies, the next available work, or the order required to finish the goal.
 
+I do much of the coding through Codex agents. If the plan exists only in a browser, an agent cannot reliably read the current branch, find ready work, or record progress in the same plan I use. I would still have to copy steps into chats and reconcile the results by hand.
+
 ## Desired outcome
 
-Enter a goal, expand it into steps and substeps as deeply as needed, and keep the whole plan in one place. At any point I can see the branch I am working on, what remains in other branches, what is ready to do now, and what is waiting on another step or a decision. Finishing a step leads me to the next available work without losing the larger goal.
+Enter a goal, expand it into steps and substeps as deeply as needed, and keep the whole plan in one place. At any point I can see the branch I am working on, what remains in other branches, what is ready to do now, and what is waiting on another step or a decision. Finishing a step leads me to the next available work without losing the larger goal. Authorized agents can use the same saved plan when they do the coding.
 
 ## Requirements and how they solve the problem
 
@@ -28,7 +30,8 @@ Enter a goal, expand it into steps and substeps as deeply as needed, and keep th
 | R10 | Represent conditional forks, including the condition that selects a path and whether paths are exclusive or all required. | I can follow the right branch when a result changes the plan. |
 | R11 | Identify likely error points, validation checks, prerequisites, recovery paths, and stop conditions. State what would unblock a blocked step. | A failed check or missing access has a visible next action instead of becoming a forgotten dead end. |
 | R12 | Allow the plan to be revised as new facts, results, and decisions arrive while retaining completed work and the relationship of each step to the goal. | The tree can stay useful as a real task changes without making me start over. |
+| R13 | Provide an agent-accessible CLI or MCP interface to the same saved plans. Authorized agents must be able to read goals, steps, dependencies, decisions, and ready work, and record step progress or blockers through the same validation and access rules as the app. | Codex agents can take work from the current plan and report results without me copying steps between chats or reconciling separate records. |
 
 ## Scope for the next pass
 
-This document states the user problem and required behavior. The [solution architecture](docs/SOLUTION_ARCHITECTURE.md) records the single-runtime stack and initial boundaries. The interface, persistence format, step generation method, ChatGPT integration, dependency inference method, execution features, and acceptance tests remain design decisions. Any automatically proposed decomposition or dependency should be reviewable; the app must make uncertainty visible rather than claim it knows every step or dependency.
+This document states the user problem and required behavior. The [solution architecture](docs/SOLUTION_ARCHITECTURE.md) records the single-runtime stack and initial boundaries. The browser interface, choice of CLI or MCP, persistence format, step generation method, ChatGPT integration, dependency inference method, execution features, and acceptance tests remain design decisions. Any automatically proposed decomposition or dependency should be reviewable; the app must make uncertainty visible rather than claim it knows every step or dependency.

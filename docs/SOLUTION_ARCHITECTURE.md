@@ -14,6 +14,8 @@ This choice keeps one application language and one application runtime while ret
 flowchart LR
     User[User browser] --> UI[React plan interface]
     UI --> Server[Next.js server]
+    Agent[Codex agent] --> Adapter[CLI or MCP interface]
+    Adapter --> Server
     Server --> Auth[Authentication and authorization]
     Server --> Plan[Plan and dependency logic]
     Auth --> DB[(Persistent database)]
@@ -22,6 +24,7 @@ flowchart LR
 ```
 
 - **Plan interface:** Show the goal tree, current branch, unresolved questions, progress, dependency order, and steps ready now. Interaction may be client-side, but saved state comes from the server.
+- **Agent interface:** Expose authorized plan reads and progress updates through a CLI or MCP interface. It uses the same saved plans, domain rules, and authorization checks as the browser interface. The protocol and command or tool shape remain open design choices.
 - **Plan domain logic:** Keep tree operations, parent completion, dependency validation, ready-step calculation, and parallel-step calculation in plain TypeScript modules. A tree records decomposition; dependency edges can connect steps across branches. Reject dependency cycles and show uncertain dependencies for review.
 - **Server boundary:** Authenticate each request and check ownership or granted access to the plan before reading or changing it. Do not trust a step ID supplied by the browser as proof of access.
 
@@ -46,6 +49,7 @@ Package the Next.js application as a container. Mount database storage as a pers
 - Authentication library and supported sign-in methods.
 - Database schema, migrations, and TypeScript database access library.
 - Generation workflow, model provider, and how proposed steps and dependencies are reviewed.
+- Whether the first agent interface is a CLI or MCP server, and how agents authenticate.
 - Whether long-running generation needs a separate Node worker later. It is not part of the first architecture.
 - Acceptance tests for saving, resuming, completion, dependency order, and authorization.
 
