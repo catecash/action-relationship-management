@@ -2,59 +2,61 @@
 
 Status: initial architecture decision. See the [requirements](../README.md) for the problem and required behavior.
 
+**Product language:** A task is the single saved item that contains a goal, its step tree, decisions, dependencies, and progress. Steps and substeps are parts of a task.
+
 ## Decision
 
-Build `utility-step-manager` as a single TypeScript application using React and Next.js on Node.js. Use Next.js client components for the interactive step tree and server-side code for authenticated data access, plan mutations, and future generation requests. Do not add a Django or Python service to this project.
+Build `utility-step-manager` as a single TypeScript application using React and Next.js on Node.js. Use Next.js client components for the interactive step tree and server-side code for authenticated data access, task mutations, and future generation requests. Do not add a Django or Python service to this project.
 
-This choice keeps one application language and one application runtime while retaining a responsive interface and server-side ownership of saved plans. React and Node are parts of the same Next.js application, not two separately deployed application services.
+This choice keeps one application language and one application runtime while retaining a responsive interface and server-side ownership of saved tasks. React and Node are parts of the same Next.js application, not two separately deployed application services.
 
 ## Main parts
 
 ```mermaid
 flowchart LR
-    User[User browser] --> UI[React plan interface]
+    User[User browser] --> UI[React task interface]
     UI --> Server[Next.js server]
     Agent[Codex agent] --> Adapter[CLI or MCP interface]
     Adapter --> Server
     Server --> Auth[Authentication and authorization]
-    Server --> Plan[Plan and dependency logic]
+    Server --> Task[Task and dependency logic]
     Auth --> DB[(Persistent database)]
-    Plan --> DB
+    Task --> DB
     Server -. future generation .-> AI[Model provider]
 ```
 
-- **Plan interface:** Show the goal tree, current branch, unresolved questions, progress, dependency order, and steps ready now. Interaction may be client-side, but saved state comes from the server.
-- **Agent interface:** Expose authorized plan reads and progress updates through a CLI or MCP interface. It uses the same saved plans, domain rules, and authorization checks as the browser interface. The protocol and command or tool shape remain open design choices.
-- **Plan domain logic:** Keep tree operations, parent completion, dependency validation, ready-step calculation, and parallel-step calculation in plain TypeScript modules. A tree records decomposition; dependency edges can connect steps across branches. Reject dependency cycles and show uncertain dependencies for review.
-- **Server boundary:** Authenticate each request and check ownership or granted access to the plan before reading or changing it. Do not trust a step ID supplied by the browser as proof of access.
+- **Task interface:** Show the goal tree, current branch, unresolved questions, progress, dependency order, and steps ready now. Interaction may be client-side, but saved state comes from the server.
+- **Agent interface:** Expose authorized task reads and progress updates through a CLI or MCP interface. It uses the same saved tasks, domain rules, and authorization checks as the browser interface. The protocol and command or tool shape remain open design choices.
+- **Task domain logic:** Keep tree operations, parent completion, dependency validation, ready-step calculation, and parallel-step calculation in plain TypeScript modules. A tree records decomposition; dependency edges can connect steps across branches. Reject dependency cycles and show uncertain dependencies for review.
+- **Server boundary:** Authenticate each request and check ownership or granted access to the task before reading or changing it. Do not trust a step ID supplied by the browser as proof of access.
 
 ## Proposed screens
 
-These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. Step detail and decision views could open within the plan workspace rather than navigate to separate pages.
+These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. Step detail and decision views could open within the task workspace rather than navigate to separate pages.
 
 | Screen | What the user can do | Requirements |
 | --- | --- | --- |
-| Sign in | Enter or restore an account session before opening private plans. | R4, R13 |
-| Plans home | See saved goals, progress, blockers, and the last visited branch; resume a plan or start a new one. | R1, R3, R4, R5 |
-| New plan | State the goal and relevant context, then review and save the first proposed steps. | R1, R2, R6 |
-| Plan workspace | Navigate the full tree with a visible path to the current step, expand branches, see unfinished siblings, and return to the next branch after finishing one. | R2, R3, R5, R6, R12 |
+| Sign in | Enter or restore an account session before opening private tasks. | R4, R13 |
+| Tasks home | See saved goals, progress, blockers, and the last visited branch; resume a task or start a new one. | R1, R3, R4, R5 |
+| New task | State the goal and relevant context, then review and save the first proposed steps. | R1, R2, R6 |
+| Task workspace | Navigate the full tree with a visible path to the current step, expand branches, see unfinished siblings, and return to the next branch after finishing one. | R2, R3, R5, R6, R12 |
 | Step detail | Inspect or edit a step's outcome, completion check, substeps, status, prerequisites, results, and blockers. Mark it done or request deeper decomposition. | R2, R5, R6, R7, R11, R12 |
 | Execution view | See steps ready now, required sequence, parallel groups, and the reasons steps are waiting. Recalculate when progress or dependencies change. | R7, R8 |
 | Decisions and blockers | Answer pending questions, choose conditional paths, inspect failures or missing access, and see which steps each answer unblocks. | R9, R10, R11 |
 
-The agent CLI or MCP interface operates on the same plans but is not a browser screen. Its operations should correspond to the plan workspace, execution view, and step detail actions rather than create a second source of truth.
+The agent CLI or MCP interface operates on the same tasks but is not a browser screen. Its operations should correspond to the task workspace, execution view, and step detail actions rather than create a second source of truth.
 
 ## Authentication
 
-Use a maintained authentication library compatible with Next.js. It must support account sign-in, sign-out, secure server-managed sessions, and authorization checks on every plan read and mutation. Store session state in the database when the selected library supports it. Keep session cookies HTTP-only, secure in production, and scoped appropriately. The exact library and sign-in methods are open design choices; do not implement password storage or session cryptography from scratch.
+Use a maintained authentication library compatible with Next.js. It must support account sign-in, sign-out, secure server-managed sessions, and authorization checks on every task read and mutation. Store session state in the database when the selected library supports it. Keep session cookies HTTP-only, secure in production, and scoped appropriately. The exact library and sign-in methods are open design choices; do not implement password storage or session cryptography from scratch.
 
-The first authorization rule is simple: a user can access only their own plans. Sharing and collaboration, if needed later, require an explicit access model rather than relying on obscured URLs.
+The first authorization rule is simple: a user can access only their own tasks. Sharing and collaboration, if needed later, require an explicit access model rather than relying on obscured URLs.
 
 ## Persistence
 
-Store plans and progress on the server so they survive browser restarts and devices. Start with SQLite for the first single-instance version, using a persistent data volume. Define a migration path to PostgreSQL if hosted usage or concurrent writes outgrow that setup. The database is the source of truth; browser storage may remember view preferences, but must not be the only copy of a plan.
+Store tasks and progress on the server so they survive browser restarts and devices. Start with SQLite for the first single-instance version, using a persistent data volume. Define a migration path to PostgreSQL if hosted usage or concurrent writes outgrow that setup. The database is the source of truth; browser storage may remember view preferences, but must not be the only copy of a task.
 
-The data model should cover at least a plan and owner, steps with parent relationships and stable IDs, dependency edges, decisions and branches, step status, and enough change history to preserve completed work when a plan is revised. Choose the exact schema and TypeScript database tooling in the design pass.
+The data model should cover at least a task and owner, steps with parent relationships and stable IDs, dependency edges, decisions and branches, step status, and enough change history to preserve completed work when a task is revised. Choose the exact schema and TypeScript database tooling in the design pass.
 
 ## Deployment and secrets
 
