@@ -1,0 +1,56 @@
+# Solution architecture
+
+Status: initial architecture decision. See the [requirements](../README.md) for the problem and required behavior.
+
+## Decision
+
+Build `utility-step-manager` as a single TypeScript application using React and Next.js on Node.js. Use Next.js client components for the interactive step tree and server-side code for authenticated data access, plan mutations, and future generation requests. Do not add a Django or Python service to this project.
+
+This choice keeps one application language and one application runtime while retaining a responsive interface and server-side ownership of saved plans. React and Node are parts of the same Next.js application, not two separately deployed application services.
+
+## Main parts
+
+```mermaid
+flowchart LR
+    User[User browser] --> UI[React plan interface]
+    UI --> Server[Next.js server]
+    Server --> Auth[Authentication and authorization]
+    Server --> Plan[Plan and dependency logic]
+    Auth --> DB[(Persistent database)]
+    Plan --> DB
+    Server -. future generation .-> AI[Model provider]
+```
+
+- **Plan interface:** Show the goal tree, current branch, unresolved questions, progress, dependency order, and steps ready now. Interaction may be client-side, but saved state comes from the server.
+- **Plan domain logic:** Keep tree operations, parent completion, dependency validation, ready-step calculation, and parallel-step calculation in plain TypeScript modules. A tree records decomposition; dependency edges can connect steps across branches. Reject dependency cycles and show uncertain dependencies for review.
+- **Server boundary:** Authenticate each request and check ownership or granted access to the plan before reading or changing it. Do not trust a step ID supplied by the browser as proof of access.
+
+## Authentication
+
+Use a maintained authentication library compatible with Next.js. It must support account sign-in, sign-out, secure server-managed sessions, and authorization checks on every plan read and mutation. Store session state in the database when the selected library supports it. Keep session cookies HTTP-only, secure in production, and scoped appropriately. The exact library and sign-in methods are open design choices; do not implement password storage or session cryptography from scratch.
+
+The first authorization rule is simple: a user can access only their own plans. Sharing and collaboration, if needed later, require an explicit access model rather than relying on obscured URLs.
+
+## Persistence
+
+Store plans and progress on the server so they survive browser restarts and devices. Start with SQLite for the first single-instance version, using a persistent data volume. Define a migration path to PostgreSQL if hosted usage or concurrent writes outgrow that setup. The database is the source of truth; browser storage may remember view preferences, but must not be the only copy of a plan.
+
+The data model should cover at least a plan and owner, steps with parent relationships and stable IDs, dependency edges, decisions and branches, step status, and enough change history to preserve completed work when a plan is revised. Choose the exact schema and TypeScript database tooling in the design pass.
+
+## Deployment and secrets
+
+Package the Next.js application as a container. Mount database storage as a persistent volume. Keep API keys, session secrets, and database credentials outside the image and build context, mounted as read-only secret files at runtime. Use environment variables only for nonsecret settings. No Python runtime or host-installed application service is required.
+
+## Open design decisions
+
+- Authentication library and supported sign-in methods.
+- Database schema, migrations, and TypeScript database access library.
+- Generation workflow, model provider, and how proposed steps and dependencies are reviewed.
+- Whether long-running generation needs a separate Node worker later. It is not part of the first architecture.
+- Acceptance tests for saving, resuming, completion, dependency order, and authorization.
+
+## References
+
+- [Next.js App Router](https://nextjs.org/docs/app)
+- [Next.js authentication guidance](https://nextjs.org/docs/app/guides/authentication)
+- [Next.js backend guidance](https://nextjs.org/docs/app/guides/backend-for-frontend)

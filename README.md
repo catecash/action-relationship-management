@@ -1,6 +1,6 @@
 # utility-step-manager
 
-Requirements for an app that helps a person turn a goal into a complete, navigable set of steps. This repository contains a requirements draft; product and technical design will follow.
+Requirements for an app that helps a person turn a goal into a complete, navigable set of steps. The initial stack decision is in the [solution architecture](docs/SOLUTION_ARCHITECTURE.md); detailed product and technical design will follow.
 
 ## The problem
 
@@ -31,4 +31,4 @@ Enter a goal, expand it into steps and substeps as deeply as needed, and keep th
 
 ## Scope for the next pass
 
-This document states the user problem and required behavior. The interface, persistence format, step generation method, ChatGPT integration, dependency inference method, execution features, and acceptance tests remain design decisions. Any automatically proposed decomposition or dependency should be reviewable; the app must make uncertainty visible rather than claim it knows every step or dependency.
+This document states the user problem and required behavior. The [solution architecture](docs/SOLUTION_ARCHITECTURE.md) records the single-runtime stack and initial boundaries. The interface, persistence format, step generation method, ChatGPT integration, dependency inference method, execution features, and acceptance tests remain design decisions. Any automatically proposed decomposition or dependency should be reviewable; the app must make uncertainty visible rather than claim it knows every step or dependency.
