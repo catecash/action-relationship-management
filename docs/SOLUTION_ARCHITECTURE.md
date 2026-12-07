@@ -32,15 +32,15 @@ flowchart LR
 
 ## Proposed screens
 
-These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. Step detail and decision views could open within the task workspace rather than navigate to separate pages.
+These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. Task authoring is where the task is created and its structure revised; the task workspace is where the user navigates and completes that same task. Step detail and decision views could open within the workspace rather than navigate to separate pages.
 
 | Screen | What the user can do | Requirements |
 | --- | --- | --- |
 | Sign in | Enter or restore an account session before opening private tasks. | R4, R13 |
-| Tasks home | See saved goals, progress, blockers, and the last visited branch; resume a task or start a new one. | R1, R3, R4, R5 |
-| New task | State the goal and relevant context, then review and save the first proposed steps. | R1, R2, R6 |
-| Task workspace | Navigate the full tree with a visible path to the current step, expand branches, see unfinished siblings, and return to the next branch after finishing one. | R2, R3, R5, R6, R12 |
-| Step detail | Inspect or edit a step's outcome, completion check, substeps, status, prerequisites, results, and blockers. Mark it done or request deeper decomposition. | R2, R5, R6, R7, R11, R12 |
+| Tasks home | See saved goals, progress, blockers, and the last visited branch; resume a task or open task authoring to start one. | R1, R3, R4, R5 |
+| Task authoring | State or revise the goal and context; add, expand, reorder, and review steps and substeps; define dependencies, decisions, and conditional branches; see gaps before saving. Reopen authoring when new facts change the task. | R1, R2, R6, R7, R9, R10, R12 |
+| Task workspace | Navigate the full tree with a visible path to the current step, see unfinished siblings, track progress, and return to the next branch after finishing one. Open authoring to revise the task structure. | R2, R3, R5, R8, R12 |
+| Step detail | Inspect a step's outcome, completion check, prerequisites, results, and blockers. Mark it done or blocked, or open authoring for deeper decomposition. | R2, R5, R6, R7, R11, R12 |
 | Execution view | See steps ready now, required sequence, parallel groups, and the reasons steps are waiting. Recalculate when progress or dependencies change. | R7, R8 |
 | Decisions and blockers | Answer pending questions, choose conditional paths, inspect failures or missing access, and see which steps each answer unblocks. | R9, R10, R11 |
 
