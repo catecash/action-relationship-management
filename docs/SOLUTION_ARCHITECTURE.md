@@ -28,6 +28,22 @@ flowchart LR
 - **Plan domain logic:** Keep tree operations, parent completion, dependency validation, ready-step calculation, and parallel-step calculation in plain TypeScript modules. A tree records decomposition; dependency edges can connect steps across branches. Reject dependency cycles and show uncertain dependencies for review.
 - **Server boundary:** Authenticate each request and check ownership or granted access to the plan before reading or changing it. Do not trust a step ID supplied by the browser as proof of access.
 
+## Proposed screens
+
+These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. Step detail and decision views could open within the plan workspace rather than navigate to separate pages.
+
+| Screen | What the user can do | Requirements |
+| --- | --- | --- |
+| Sign in | Enter or restore an account session before opening private plans. | R4, R13 |
+| Plans home | See saved goals, progress, blockers, and the last visited branch; resume a plan or start a new one. | R1, R3, R4, R5 |
+| New plan | State the goal and relevant context, then review and save the first proposed steps. | R1, R2, R6 |
+| Plan workspace | Navigate the full tree with a visible path to the current step, expand branches, see unfinished siblings, and return to the next branch after finishing one. | R2, R3, R5, R6, R12 |
+| Step detail | Inspect or edit a step's outcome, completion check, substeps, status, prerequisites, results, and blockers. Mark it done or request deeper decomposition. | R2, R5, R6, R7, R11, R12 |
+| Execution view | See steps ready now, required sequence, parallel groups, and the reasons steps are waiting. Recalculate when progress or dependencies change. | R7, R8 |
+| Decisions and blockers | Answer pending questions, choose conditional paths, inspect failures or missing access, and see which steps each answer unblocks. | R9, R10, R11 |
+
+The agent CLI or MCP interface operates on the same plans but is not a browser screen. Its operations should correspond to the plan workspace, execution view, and step detail actions rather than create a second source of truth.
+
 ## Authentication
 
 Use a maintained authentication library compatible with Next.js. It must support account sign-in, sign-out, secure server-managed sessions, and authorization checks on every plan read and mutation. Store session state in the database when the selected library supports it. Keep session cookies HTTP-only, secure in production, and scoped appropriately. The exact library and sign-in methods are open design choices; do not implement password storage or session cryptography from scratch.
