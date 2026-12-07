@@ -43,8 +43,15 @@ These are the user-facing places needed to cover the current requirements. They 
 | Task detail | Inspect the selected task or subtask's outcome, completion check, prerequisites, results, and blockers. Mark it done or blocked, or open authoring for deeper decomposition. | R2, R5, R6, R7, R11, R12 |
 | Execution view | See steps ready now, required sequence, parallel groups, and the reasons steps are waiting. Recalculate when progress or dependencies change. | R7, R8 |
 | Decisions, errors, and blockers | Answer pending questions, choose conditional paths, inspect failed checks and errors, record recovery or stopping actions, and see which tasks each answer or fix unblocks. | R9, R10, R11 |
+| Analytics dashboard | See completed task counts, the deepest task tree, and execution times for a selected period; open the tasks behind each measure. | R4, R5, R14 |
 
 The agent CLI or MCP interface operates on the same tasks but is not a browser screen. Its operations should correspond to the task workspace, execution view, and task detail actions rather than create a second source of truth.
+
+### Analytics measures
+
+- **Completed tasks:** Count distinct top-level tasks marked done in the selected period. Show completed subtasks separately so a deeply decomposed task does not inflate the headline count.
+- **Deepest tree:** Show the greatest descendant depth among tasks created in the selected period, counting the top-level task as depth zero, and link to the task and deepest branch.
+- **Execution time:** For tasks completed in the selected period, show elapsed time from the first recorded start to completion. Show active work time only when start, pause, and resume events or explicit time entries support it. Label missing timing data as unavailable. Keep the underlying timestamps so the metric can be checked.
 
 ## Authentication
 
@@ -56,7 +63,7 @@ The first authorization rule is simple: a user can access only their own tasks. 
 
 Store tasks and progress on the server so they survive browser restarts and devices. Start with SQLite for the first single-instance version, using a persistent data volume. Define a migration path to PostgreSQL if hosted usage or concurrent writes outgrow that setup. The database is the source of truth; browser storage may remember view preferences, but must not be the only copy of a task.
 
-The data model should cover at least a task and owner, steps with parent relationships and stable IDs, dependency edges, decisions and branches, step status, and enough change history to preserve completed work when a task is revised. Choose the exact schema and TypeScript database tooling in the design pass.
+The data model should cover at least a task and owner, steps with parent relationships and stable IDs, dependency edges, decisions and branches, step status, and enough change history to preserve completed work when a task is revised. Record completion and timing events needed for the analytics measures. Choose the exact schema and TypeScript database tooling in the design pass.
 
 ## Deployment and secrets
 

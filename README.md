@@ -12,6 +12,8 @@ I also need to know which steps can happen at the same time and which must happe
 
 I do much of the coding through Codex agents. If the task exists only in a browser, an agent cannot reliably read the current branch, find ready work, or record progress in the same task I use. I would still have to copy steps into chats and reconcile the results by hand.
 
+I also cannot easily see how much work I have finished, how deeply a task was broken down, or how long execution took. Screenshots of branches do not provide a reliable history for these measures.
+
 ## Desired outcome
 
 Enter a goal, expand it into steps and substeps as deeply as needed, and keep the whole task in one place. At any point I can see the branch I am working on, what remains in other branches, what is ready to do now, and what is waiting on another step or a decision. Finishing a step leads me to the next available work without losing the larger goal. Authorized agents can use the same saved task when they do the coding.
@@ -33,6 +35,7 @@ Enter a goal, expand it into steps and substeps as deeply as needed, and keep th
 | R11 | Identify likely error points, validation checks, prerequisites, recovery paths, and stop conditions. State what would unblock a blocked step. | A failed check or missing access has a visible next action instead of becoming a forgotten dead end. |
 | R12 | Allow the task to be revised as new facts, results, and decisions arrive while retaining completed work and the relationship of each step to the goal. | The tree can stay useful as a real task changes without making me start over. |
 | R13 | Provide an agent-accessible CLI or MCP interface to the same saved tasks. Authorized agents must be able to read goals, steps, dependencies, decisions, and ready work, and record step progress or blockers through the same validation and access rules as the app. | Codex agents can take work from the current task and report results without me copying steps between chats or reconciling separate records. |
+| R14 | Provide an analytics dashboard for completed tasks, the deepest task tree, and execution times. Record the status and timing events needed for these measures, let me choose a time period, and distinguish elapsed time from measured active work time. Show missing timing data rather than inventing a duration. | I can see progress and the effort tasks actually took, instead of reconstructing it from screenshots or chat history. |
 
 ## Scope for the next pass
 
