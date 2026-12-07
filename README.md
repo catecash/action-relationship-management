@@ -1,23 +1,34 @@
 # utility-step-manager
 
-Developer utility for turning a task into a reviewable tree of execution steps. This repository currently records requirements only. The utility's design and implementation will be decided in a later pass.
+Requirements for an app that helps a person turn a goal into a complete, navigable set of steps. This repository contains a requirements draft; product and technical design will follow.
 
-## Goal
+## The problem
 
-Given a task and its context, expand it into steps, substeps, and deeper substeps until every leaf is specific enough to execute or is explicitly marked as needing a decision, missing information, or an external condition. Preserve the reasoning needed to see what must happen, in what order, and where progress may stop or change direction.
+As a ChatGPT user, I repeatedly ask for the steps needed to achieve a goal, then ask for the substeps of each step. I continue down each branch until the work is detailed enough to do. Today I track the branches with screenshots and remember which part of the plan I was exploring. That makes it easy to lose a step, repeat work, or leave a branch unfinished. After completing one detailed set of steps, I need a reliable way to return to the next step in the larger goal.
 
-## Requirements
+I also need to know which steps can happen at the same time and which must happen in sequence. A numbered list alone does not tell me the dependencies, the next available work, or the order required to finish the goal.
 
-- Represent the original task as the root of a tree. Each non-leaf step may contain ordered substeps at any depth. Give every step a stable identifier, a clear outcome, and a completion check.
-- Continue decomposing work until the plan covers the known work and its leaves are actionable. Do not claim completeness when requirements, evidence, or choices are still missing; show those gaps in the tree.
-- Identify decisions that require the user or another named owner. Record the question, available options when known, the effect of each choice, and which work is blocked until the decision is made.
-- Identify likely failure points, prerequisites, and checks. For each meaningful failure, describe the recovery, retry, alternative branch, or stopping condition.
-- Represent conditional forks explicitly, including the condition that selects each path. Distinguish mutually exclusive branches from work that may all be required.
-- Record dependencies between steps. Mark work that can run in parallel and work that must wait for earlier steps or a decision. The displayed order must not imply a dependency where none exists.
-- Make blockers and stoppages visible, including missing access, unavailable inputs, failed checks, and actions that require approval. A blocked step must state what would unblock it.
-- Keep the plan revisable as decisions and results arrive. Changes should preserve enough context to tell which steps are completed, pending, blocked, or no longer applicable.
-- Produce a plan a developer can inspect before execution, with traceability from each leaf back to the task and with unresolved questions easy to find.
+## Desired outcome
 
-## Scope of this pass
+Enter a goal, expand it into steps and substeps as deeply as needed, and keep the whole plan in one place. At any point I can see the branch I am working on, what remains in other branches, what is ready to do now, and what is waiting on another step or a decision. Finishing a step leads me to the next available work without losing the larger goal.
 
-This README is a requirements draft. Interfaces, data format, generation method, integrations, execution behavior, and acceptance tests remain to be designed. No task execution engine is specified here.
+## Requirements and how they solve the problem
+
+| ID | Requirement | How it helps |
+| --- | --- | --- |
+| R1 | Start a plan from a stated goal and its relevant context. Keep the goal visible as the root of the plan. | Every branch stays connected to the outcome I am trying to achieve. |
+| R2 | Represent steps, substeps, and deeper substeps at any needed depth. Give each step a stable identity, a clear outcome, and a way to tell when it is done. | I can drill down branch by branch without losing or confusing steps. |
+| R3 | Let me expand one step at a time, inspect its ancestors and siblings, and return to the broader plan or another unfinished branch. Remember my place when I leave and return. | This replaces screenshots and manual tracking while I work down a branch. |
+| R4 | Save the plan and progress so I can reopen them later. Preserve edits, completed steps, decisions, and unresolved questions. | I can continue a long goal across multiple sessions without reconstructing the tree. |
+| R5 | Mark steps as unexpanded, ready, in progress, blocked, done, or no longer applicable. Show progress in a parent from the state of its required children, and do not treat an unfinished child as complete. | I can finish a detailed step set and confidently move to the next outstanding step. |
+| R6 | Show where decomposition is still needed. Continue expanding known work until leaves are executable or explicitly identify missing information, a decision, or an external condition. Never present an unresolved branch as a complete plan. | I can tell the difference between a usable step and a gap I still need to explore. |
+| R7 | Record explicit dependencies between steps, including dependencies across different branches. Derive which steps are ready, which must run in sequence, and which can run in parallel. Display the prerequisite order and flag unknown or conflicting dependencies for review. | I can see the actual sequence of work and safely identify work that can happen at the same time. |
+| R8 | After a step is completed or unblocked, update the ready set and show the next available steps without hiding other unfinished branches. | I do not need to manually search the tree for what to do next. |
+| R9 | Identify decisions that need me or another named owner. Record the question, options when known, the chosen answer, and the steps each choice enables or blocks. | The plan pauses at real choices instead of silently assuming an answer. |
+| R10 | Represent conditional forks, including the condition that selects a path and whether paths are exclusive or all required. | I can follow the right branch when a result changes the plan. |
+| R11 | Identify likely error points, validation checks, prerequisites, recovery paths, and stop conditions. State what would unblock a blocked step. | A failed check or missing access has a visible next action instead of becoming a forgotten dead end. |
+| R12 | Allow the plan to be revised as new facts, results, and decisions arrive while retaining completed work and the relationship of each step to the goal. | The tree can stay useful as a real task changes without making me start over. |
+
+## Scope for the next pass
+
+This document states the user problem and required behavior. The interface, persistence format, step generation method, ChatGPT integration, dependency inference method, execution features, and acceptance tests remain design decisions. Any automatically proposed decomposition or dependency should be reviewable; the app must make uncertainty visible rather than claim it knows every step or dependency.
