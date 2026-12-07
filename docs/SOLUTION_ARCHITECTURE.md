@@ -33,7 +33,7 @@ flowchart LR
 
 ## Proposed screens
 
-These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. Task authoring is where the task is created and its structure revised; the task workspace is where the user navigates and completes that same task. Task detail and decision views could open within the workspace rather than navigate to separate pages.
+These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. The proposed inputs, displayed fields, and actions are in [screen fields](SCREEN_FIELDS.md). Task authoring is where the task is created and its structure revised; the task workspace is where the user navigates and completes that same task. Task detail and decision views could open within the workspace rather than navigate to separate pages.
 
 | Screen | What the user can do | Requirements |
 | --- | --- | --- |
@@ -46,8 +46,9 @@ These are the user-facing places needed to cover the current requirements. They 
 | Decisions, errors, and blockers | Answer pending questions, choose conditional paths, inspect failed checks and errors, record recovery or stopping actions, and see which tasks each answer or fix unblocks. | R9, R10, R11 |
 | Analytics dashboard | See completed task counts, the deepest task tree, and execution times for a selected period; open the tasks behind each measure. | R4, R5, R14 |
 | Configuration | Add, replace, or remove the user's OpenAI API key; see whether generation is configured and any credential error without displaying the saved key. | R15 |
+| Agent | Instruct an authorized agent to create, inspect, expand, or update tasks through the same validated functions as the other screens; review proposed changes, answer questions, and inspect action history. | R13, R15, R16 |
 
-The agent CLI or MCP interface operates on the same tasks but is not a browser screen. Its operations should correspond to the task workspace, execution view, and task detail actions rather than create a second source of truth.
+The agent CLI or MCP interface operates on the same tasks but is not a browser screen. The Agent screen is the user's in-app conversation and activity view for invoking these same task functions. Both interfaces must call the same server-side authorization and validation rules rather than create a second source of truth.
 
 ### Generated task structure
 
